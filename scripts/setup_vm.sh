@@ -28,6 +28,8 @@ if [ -n "${SUDO_USER:-}" ]; then
     usermod -aG docker "$SUDO_USER"
 fi
 
+bash scripts/migrate_names.sh
+
 echo "==> Building and starting the containers"
 docker compose up -d --build --wait
 docker compose ps

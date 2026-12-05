@@ -27,7 +27,7 @@ docker compose ps backend --format '{{.Name}}  {{.Status}}'
 docker compose up -d --wait --scale backend=1 > /dev/null 2>&1
 
 echo "== Disk"
-docker images --format '{{.Repository}}:{{.Tag}}  {{.Size}}' | grep -E 'quiz-|postgres'
+docker images --format '{{.Repository}}:{{.Tag}}  {{.Size}}' | grep -E 'exam-|postgres'
 df -h /
 
 echo "== Idle memory"
