@@ -18,6 +18,9 @@ ufw allow OpenSSH
 ufw allow 80/tcp
 ufw --force enable
 
+# Changing the firewall can disturb Docker's network rules; a restart writes them again.
+systemctl restart docker
+
 echo "==> Creating local passwords"
 bash scripts/make_env.sh
 if [ -n "${SUDO_USER:-}" ]; then
