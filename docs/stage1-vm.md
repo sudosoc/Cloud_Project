@@ -121,6 +121,14 @@ Accounts, quizzes and results are kept.
 
 ## Troubleshooting
 
+If the containers are healthy but the page does not open from the host, rebuild Docker's network
+rules:
+
+```bash
+sudo systemctl restart docker
+sudo docker compose up -d --wait
+```
+
 ```bash
 sudo docker compose logs --tail 50 backend
 ```
