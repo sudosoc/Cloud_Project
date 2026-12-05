@@ -10,7 +10,7 @@ fi
 
 echo "==> Installing Docker and the firewall"
 apt-get update
-DEBIAN_FRONTEND=noninteractive apt-get install -y docker.io docker-compose-v2 docker-buildx ufw curl
+DEBIAN_FRONTEND=noninteractive apt-get install -y docker.io docker-compose-v2 docker-buildx ufw curl cron
 systemctl enable --now docker
 
 echo "==> Firewall: allow SSH and HTTP only"
@@ -28,6 +28,12 @@ fi
 echo "==> Building and starting the containers"
 docker compose up -d --build --wait
 docker compose ps
+
+echo "==> Daily database backup at 02:00"
+cat > /etc/cron.d/quiz-backup <<EOF
+0 2 * * * root bash "$PWD/scripts/backup_db.sh" >> /var/log/quiz-backup.log 2>&1
+EOF
+chmod 644 /etc/cron.d/quiz-backup
 
 address=$(hostname -I | awk '{print $1}')
 echo
