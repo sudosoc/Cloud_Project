@@ -1,0 +1,54 @@
+name: quiz-portal
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: quiz
+      POSTGRES_USER: quiz
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run scripts/make_env.sh first}
+    volumes:
+      - db_data:/var/lib/postgresql
+      - ./database:/docker-entrypoint-initdb.d:ro
+    networks: [backnet]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U quiz -d quiz"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    image: quiz-backend:v1
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: ${DB_PASSWORD}
+      SECRET_KEY: ${SECRET_KEY:?run scripts/make_env.sh first}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?run scripts/make_env.sh first}
+      SEED_DEMO: ${SEED_DEMO:-false}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [frontnet, backnet]
+
+  frontend:
+    build: ./frontend
+    image: quiz-frontend:v1
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-80}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [frontnet]
+
+# The frontend cannot reach the database: they share no network.
+networks:
+  frontnet:
+  backnet:
+
+volumes:
+  db_data:
