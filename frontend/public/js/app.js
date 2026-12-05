@@ -40,7 +40,7 @@ function loginScreen() {
   const name = field(t("username"), { required: true, autocomplete: "username", dir: "ltr" });
   const pass = field(t("password"), { type: "password", required: true, autocomplete: "current-password", dir: "ltr" });
   return h("div", { class: "login" }, h("div", { class: "card" },
-    h("div", { class: "row between" }, h("span", { class: "mark" }, "Q"), h("div", { class: "row" }, toolbar())),
+    h("div", { class: "row between" }, h("span", { class: "mark" }, "E"), h("div", { class: "row" }, toolbar())),
     h("div", {}, h("h1", {}, t("appName")), h("p", { class: "muted" }, t("tagline"))),
     h("form", {
       onsubmit: (event) => {
@@ -81,7 +81,7 @@ async function render() {
   const main = h("main", {}, h("p", { class: "muted" }, t("loading")));
   root.replaceChildren(
     h("header", { class: "topbar" },
-      h("a", { class: "logo", href: "#/dashboard" }, h("span", { class: "mark" }, "Q"), t("appName")),
+      h("a", { class: "logo", href: "#/dashboard" }, h("span", { class: "mark" }, "E"), t("appName")),
       h("nav", { class: "nav" }, routes.menu.map((item) => h("a", { href: "#/" + item, class: item === (PARENT[name] || name) ? "active" : "" }, t(item === "courses" && user.role === "doctor" ? "myCourses" : item === "quizzes" && user.role === "admin" ? "allQuizzes" : LABEL[item] || item)))),
       h("div", { class: "tools" },
         h("a", { class: "who", href: "#/profile", title: t("profile") }, h("span", { class: "avatar small" }, user.full_name.trim().charAt(0).toUpperCase()), `${user.full_name} · ${t(user.role)}`),
