@@ -3,7 +3,7 @@ from flask import Blueprint, g, jsonify, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from . import db
-from .common import ApiError, body, password, require, text
+from .common import ApiError, body, iso, log, password, require, text
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -30,6 +30,8 @@ def login():
     session.permanent = True
     session["uid"] = user["id"]
     del user["password_hash"]
+    db.execute("UPDATE users SET last_login_at = now() WHERE id = %s", (user["id"],))
+    log("login", user["username"], user["id"])
     return jsonify(user)
 
 
@@ -45,6 +47,26 @@ def me():
     return jsonify(g.user)
 
 
+@bp.get("/profile")
+@require()
+def profile():
+    row = db.one(
+        "SELECT id, username, full_name, role, email, phone, department, bio, "
+        "created_at, last_login_at FROM users WHERE id = %s", (g.user["id"],))
+    return jsonify(iso(row, "created_at", "last_login_at"))
+
+
+@bp.patch("/profile")
+@require()
+def update_profile():
+    data = body()
+    db.execute(
+        "UPDATE users SET email = %s, phone = %s, bio = %s WHERE id = %s",
+        (text(data, "email", 120, False), text(data, "phone", 30, False),
+         text(data, "bio", 500, False), g.user["id"]))
+    return jsonify(ok=True)
+
+
 @bp.post("/password")
 @require()
 def change_password():
@@ -58,4 +80,5 @@ def change_password():
         "UPDATE users SET password_hash = %s WHERE id = %s",
         (generate_password_hash(new), g.user["id"]),
     )
+    log("password_changed")
     return jsonify(ok=True)

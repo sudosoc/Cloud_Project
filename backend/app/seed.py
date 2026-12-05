@@ -5,11 +5,14 @@ students, courses and quizzes that all use DEMO_PASSWORD.
 """
 import os
 import time
+from pathlib import Path
 
 import psycopg
 from werkzeug.security import generate_password_hash
 
 from .db import connect
+
+UPGRADE = Path(__file__).with_name("upgrade.sql")
 
 QUESTIONS = [
     ("mcq", "Which sign most often points to a phishing email?",
@@ -64,6 +67,31 @@ def _quiz(cur, course_id, title, start, end, minutes):
             )
 
 
+def _sample_attempts(cur, course_id, title):
+    """Finished attempts with different marks, so the dashboards have something to show."""
+    quiz_id = cur.execute("SELECT id FROM quizzes WHERE course_id = %s AND title = %s",
+                          (course_id, title)).fetchone()["id"]
+    students = cur.execute("SELECT student_id FROM enrollments WHERE course_id = %s "
+                           "ORDER BY student_id", (course_id,)).fetchall()
+    questions = cur.execute("SELECT id FROM questions WHERE quiz_id = %s ORDER BY position",
+                            (quiz_id,)).fetchall()
+    for number, student in enumerate(students):
+        right = len(questions) - number % 4
+        attempt_id = cur.execute(
+            "INSERT INTO attempts (quiz_id, student_id, started_at, deadline_at, submitted_at, "
+            "score, max_score) VALUES (%s, %s, now() - interval '60 hours', "
+            "now() - interval '59 hours', now() - interval '60 hours' + make_interval(secs => %s), "
+            "%s, %s) RETURNING id",
+            (quiz_id, student["student_id"], 150 + 47 * number, right, len(questions))
+        ).fetchone()["id"]
+        for index, question in enumerate(questions):
+            cur.execute(
+                "INSERT INTO answers (attempt_id, question_id, option_id) "
+                "SELECT %s, %s, id FROM options WHERE question_id = %s AND is_correct = %s "
+                "ORDER BY position LIMIT 1",
+                (attempt_id, question["id"], question["id"], index < right))
+
+
 def seed(connection):
     cur = connection.cursor()
     if not cur.execute("SELECT 1 FROM users WHERE role = 'admin'").fetchone():
@@ -91,6 +119,11 @@ def seed(connection):
     _quiz(cur, courses[0], "Phishing and Passwords", "-1 hour", "7 days", 15)
     _quiz(cur, courses[0], "Midterm Awareness Check", "3 days", "4 days", 20)
     _quiz(cur, courses[1], "Safe Browsing Basics", "-1 hour", "7 days", 10)
+    _quiz(cur, courses[0], "Week 1 Warm-up", "-3 days", "-2 days", 10)
+    _sample_attempts(cur, courses[0], "Week 1 Warm-up")
+    cur.execute(
+        "INSERT INTO announcements (course_id, author_id, title, body) VALUES (%s, %s, %s, %s)",
+        (courses[0], doctor1, "Welcome", "Synthetic announcement: read the lecture notes before the quiz."))
     print("Added synthetic demonstration data.")
 
 
@@ -98,6 +131,7 @@ def main():
     for attempt in range(30):
         try:
             with connect() as connection:
+                connection.execute(UPGRADE.read_text(encoding="utf-8"))
                 seed(connection)
             return
         except psycopg.OperationalError:

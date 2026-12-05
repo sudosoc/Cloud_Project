@@ -39,6 +39,14 @@ def require(*roles):
     return decorator
 
 
+def log(action, detail="", user_id=None):
+    """Record an event for the administrator's activity page."""
+    if user_id is None:
+        user_id = g.user["id"] if "user" in g else None
+    db.execute("INSERT INTO activity (user_id, action, detail) VALUES (%s, %s, %s)",
+               (user_id, action, detail[:200]))
+
+
 def body():
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
