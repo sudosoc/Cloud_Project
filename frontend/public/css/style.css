@@ -65,6 +65,7 @@ form { display: grid; gap: 14px; }
 .table { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: .93rem; }
 th, td { padding: 10px 12px; text-align: start; border-bottom: 1px solid var(--border); }
+td { white-space: nowrap; }
 th { color: var(--muted); font-size: .8rem; white-space: nowrap; }
 
 /* badges */
@@ -105,6 +106,32 @@ dialog h2 { margin-bottom: 14px; }
 .toast { padding: 11px 18px; border-radius: 10px; background: var(--surface); border: 1px solid var(--ok);
   box-shadow: var(--shadow); max-width: min(360px, calc(100vw - 36px)); }
 .toast.bad { border-color: var(--bad); }
+
+/* profile, filters, notes */
+[hidden] { display: none !important; }
+.stack { display: grid; gap: 12px; min-width: 0; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; }
+.filters input { flex: 1 1 220px; width: auto; }
+.filters select { flex: 0 0 170px; width: auto; }
+.avatar { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; flex: none;
+  font-size: 1.4rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, #4f46e5, #06b6d4); }
+.avatar.small { width: 30px; height: 30px; font-size: .85rem; }
+.who { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .9rem; }
+.facts { display: grid; gap: 12px; margin: 0; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.facts dt { color: var(--muted); font-size: .8rem; } .facts dd { margin: 0; font-weight: 600; }
+.note { display: grid; gap: 6px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); }
+.meter { display: grid; gap: 4px; min-width: 120px; }
+.check { display: flex; align-items: center; gap: 10px; }
+.tiny { width: 84px; }
+.controls { border-top: 1px dashed var(--border); padding-top: 12px; }
+.dots { display: flex; flex-wrap: wrap; gap: 6px; }
+.dot { width: 38px; height: 38px; padding: 0; }
+.dot.answered { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.dot.flagged { outline: 3px solid var(--warn); }
+summary { cursor: pointer; color: var(--brand); font-weight: 600; }
+details .stack { margin-top: 10px; }
+.choice .badge, .choice button { margin-inline-start: auto; }
+.choice .badge + .badge { margin-inline-start: 0; }
 
 @media (max-width: 640px) {
   .topbar { padding: 10px 14px; }

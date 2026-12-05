@@ -1,34 +1,71 @@
-import { formatDate, t } from "../i18n.js";
-import { api, attempt, badge, h, head } from "../ui.js";
+import { duration, formatDate, t } from "../i18n.js";
+import { api, attempt, badge, bar, button, card, go, h, head, percentOf, searchTable, stat } from "../ui.js";
+import { reviewQuestion, scoreCard } from "./shared.js";
+
+const start = (q) => (q.state === "in_progress" || confirm(t("confirmStart"))) && attempt(async () => {
+  const result = await api(`/student/quizzes/${q.id}/start`, "POST");
+  location.hash = `#/attempt/${result.attempt_id}`;
+});
+
+function quizCard(q) {
+  let action = null;
+  if (q.state === "open") action = button(t("start"), () => start(q), "primary");
+  if (q.state === "in_progress") action = button(t("resume"), () => start(q), "primary");
+  if (q.state === "done") action = button(t(q.review_visible ? "review" : "view"), go(`#/attempt/${q.attempt_id}`), "");
+  return h("article", { class: "card" },
+    h("div", { class: "row between" }, h("span", { class: "badge info" }, q.course_code), badge(q.state)),
+    h("h2", {}, q.title),
+    h("p", { class: "muted" }, q.course_name),
+    q.description && h("p", {}, q.description),
+    h("p", { class: "muted" }, `${t("startsAt")}: ${formatDate(q.starts_at)}`),
+    h("p", { class: "muted" }, `${t("endsAt")}: ${formatDate(q.ends_at)}`),
+    h("p", { class: "muted" }, `${q.duration_min} ${t("minutes")} · ${t("questions")}: ${q.questions}`),
+    q.state === "done" && h("p", {}, `${t("score")}: `, q.result_visible ? h("bdi", {}, `${q.score} / ${q.max_score}`) : t("pending")),
+    action && h("div", { class: "row" }, action));
+}
+
+const grid = (items) => (items.length ? h("div", { class: "grid" }, items) : h("p", { class: "muted" }, t("empty")));
+
+export async function dashboard() {
+  const data = await api("/student/summary");
+  const s = data.totals;
+  return [
+    head(t("overview")),
+    h("div", { class: "stats" }, ["courses", "available", "upcoming", "completed"].map((k) => stat(t(k), s[k])),
+      stat(t("passedCount"), s.passed), stat(t("average"), s.average === null ? "—" : `${s.average}%`)),
+    h("h2", {}, t("activeQuizzes")),
+    grid(data.quizzes.filter((q) => ["open", "in_progress", "upcoming"].includes(q.state)).map(quizCard)),
+    card(t("announcements"), data.announcements.length ? data.announcements.map((a) => h("div", { class: "note" },
+      h("div", { class: "row" }, h("span", { class: "badge info" }, a.course_code), h("h3", {}, a.title)),
+      h("p", {}, a.body), h("p", { class: "muted" }, formatDate(a.created_at)))) : h("p", { class: "muted" }, t("empty"))),
+    h("h2", {}, t("myCourses")),
+    grid(data.courses.map((c) => h("article", { class: "card" }, h("span", { class: "badge info" }, c.code), h("h2", {}, c.name),
+      h("p", { class: "muted" }, c.doctor_name), c.description && h("p", {}, c.description)))),
+  ];
+}
 
 export async function quizzes() {
   const list = await api("/student/quizzes");
+  return [head(t("myQuizzes")), grid(list.map(quizCard))];
+}
 
-  const start = (q) => (q.state === "in_progress" || confirm(t("confirmStart"))) && attempt(async () => {
-    const result = await api(`/student/quizzes/${q.id}/start`, "POST");
-    location.hash = `#/attempt/${result.attempt_id}`;
-  });
-
-  const action = (q) => {
-    if (q.state === "open") return h("button", { class: "primary", onclick: () => start(q) }, t("start"));
-    if (q.state === "in_progress") return h("button", { class: "primary", onclick: () => start(q) }, t("resume"));
-    if (q.state === "done") return h("button", { onclick: () => (location.hash = `#/attempt/${q.attempt_id}`) }, t("view"));
-    return null;
-  };
-
+export async function grades() {
+  const data = await api("/student/summary");
+  const done = data.quizzes.filter((q) => q.state === "done" || q.state === "missed");
+  const s = data.totals;
   return [
-    head(t("myQuizzes")),
-    list.length ? h("div", { class: "grid" }, list.map((q) => h("article", { class: "card" },
-      h("div", { class: "row between" }, h("span", { class: "badge info" }, q.course_code), badge(q.state)),
-      h("h2", {}, q.title),
-      h("p", { class: "muted" }, q.course_name),
-      q.description && h("p", {}, q.description),
-      h("p", { class: "muted" }, `${t("startsAt")}: ${formatDate(q.starts_at)}`),
-      h("p", { class: "muted" }, `${t("endsAt")}: ${formatDate(q.ends_at)}`),
-      h("p", { class: "muted" }, `${q.duration_min} ${t("minutes")} · ${t("questions")}: ${q.questions}`),
-      q.state === "done" && h("p", {}, `${t("score")}: `, h("bdi", {}, `${q.score} / ${q.max_score}`)),
-      h("div", { class: "row" }, action(q)))))
-      : h("p", { class: "muted" }, t("empty")),
+    head(t("grades")),
+    h("div", { class: "stats" }, stat(t("completed"), s.completed), stat(t("passedCount"), s.passed), stat(t("average"), s.average === null ? "—" : `${s.average}%`)),
+    card(null, searchTable([t("course"), t("title"), t("status"), t("score"), t("submittedAt"), ""],
+      done.map((q) => {
+        const shown = q.state === "done" && q.result_visible;
+        const passed = shown && percentOf(q) >= q.pass_percent;
+        return [q.course_code, q.title,
+          q.state === "missed" ? badge("missed") : shown ? h("span", { class: "badge " + (passed ? "ok" : "bad") }, t(passed ? "passed" : "failed")) : h("span", { class: "badge warn" }, t("pending")),
+          shown ? h("div", { class: "meter" }, h("bdi", {}, `${q.score} / ${q.max_score} (${percentOf(q)}%)`), bar(percentOf(q))) : "—",
+          formatDate(q.submitted_at),
+          q.review_visible && q.state === "done" ? button(t("review"), go(`#/attempt/${q.attempt_id}`), "small primary") : ""];
+      }))),
   ];
 }
 
@@ -40,8 +77,13 @@ export async function take(reload, id, onLeave) {
   const progress = h("span", { class: "muted" });
   const clock = h("b");
   const timer = h("div", { class: "timer" }, h("div", {}, h("div", {}, t("timeLeft")), progress), clock);
-  const showProgress = () => (progress.textContent = `${answered.size} / ${data.questions.length} ${t("answered")}`);
-  showProgress();
+
+  const cards = [];
+  const dots = data.questions.map((q, i) => h("button", { type: "button", class: "dot", onclick: () => cards[i].scrollIntoView({ behavior: "smooth", block: "center" }) }, i + 1));
+  const showProgress = () => {
+    progress.textContent = `${answered.size} / ${data.questions.length} ${t("answered")}`;
+    data.questions.forEach((q, i) => dots[i].classList.toggle("answered", answered.has(q.id)));
+  };
 
   // Each answer is saved at once, so nothing is lost if the page closes.
   let pending = Promise.resolve();
@@ -50,6 +92,14 @@ export async function take(reload, id, onLeave) {
     showProgress();
     pending = pending.then(() => attempt(() => api(`/student/attempts/${id}/answers`, "PUT", { question_id: question.id, option_id: option.id })));
   };
+
+  data.questions.forEach((q, i) => cards.push(h("section", { class: "card" },
+    h("div", { class: "row between" }, h("h3", {}, `${i + 1}. ${q.body}`),
+      h("div", { class: "row" }, h("bdi", { class: "badge" }, q.points),
+        button("⚑ " + t("flag"), () => dots[i].classList.toggle("flagged")))),
+    q.options.map((o) => h("label", { class: "choice" },
+      h("input", { type: "radio", name: `q${q.id}`, checked: q.chosen === o.id, onchange: () => choose(q, o) }), h("span", {}, o.body))))));
+  showProgress();
 
   let finished = false;
   const submit = async () => {
@@ -63,42 +113,35 @@ export async function take(reload, id, onLeave) {
   const end = Date.now() + data.seconds_left * 1000;
   const tick = () => {
     const left = Math.max(0, Math.round((end - Date.now()) / 1000));
-    clock.textContent = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
+    clock.textContent = duration(left);
     timer.classList.toggle("low", left <= 60);
     if (left === 0) submit();
   };
   tick();
   const interval = setInterval(tick, 1000);
-  onLeave(() => clearInterval(interval));
+  const watch = () => { if (document.hidden && !finished) api(`/student/attempts/${id}/focus`, "POST").catch(() => {}); };
+  document.addEventListener("visibilitychange", watch);
+  onLeave(() => { clearInterval(interval); document.removeEventListener("visibilitychange", watch); });
 
   return [
     head(`${data.course_code} — ${data.title}`),
     timer,
-    data.questions.map((q, i) => h("section", { class: "card" },
-      h("h3", {}, `${i + 1}. ${q.body}`),
-      q.options.map((o) => h("label", { class: "choice" },
-        h("input", { type: "radio", name: `q${q.id}`, checked: q.chosen === o.id, onchange: () => choose(q, o) }), h("span", {}, o.body))))),
-    h("div", { class: "row" }, h("button", { class: "primary", onclick: () => confirm(t("confirmSubmit")) && submit() }, t("submit"))),
+    h("nav", { class: "dots", "aria-label": t("jump") }, dots),
+    cards,
+    h("div", { class: "row" }, button(t("submit"), () => confirm(t("confirmSubmit")) && submit(), "primary")),
   ];
 }
 
 function result(data) {
-  const percent = data.max_score ? Math.round((100 * data.score) / data.max_score) : 0;
-  const passed = percent >= data.pass_percent;
+  let message = null;
+  if (!data.review_visible) {
+    if (data.review_mode === "never") message = t("noReview");
+    else if (data.review_mode === "after_close") message = `${t("reviewAfter")} ${formatDate(data.ends_at)}`;
+  }
   return [
-    head(`${data.course_code} — ${data.title}`, h("button", { onclick: () => (location.hash = "#/my") }, t("back"))),
-    h("div", { class: "card" },
-      h("p", { class: "muted" }, t("yourScore")),
-      h("div", { class: "score" }, `${data.score} / ${data.max_score}`),
-      h("div", { class: "row" }, h("span", { class: "badge " + (passed ? "ok" : "bad") }, t(passed ? "passed" : "failed")), h("bdi", {}, `${percent}%`)),
-      h("div", { class: "bar" }, h("i", { style: `width:${percent}%` })),
-      !data.review_open && h("p", { class: "muted" }, `${t("reviewLater")} ${formatDate(data.ends_at)}`)),
-    data.questions.map((q, i) => h("section", { class: "card" },
-      h("h3", {}, `${i + 1}. ${q.body}`),
-      q.options.map((o) => h("div", { class: "choice " + (o.is_correct ? "right" : q.chosen === o.id ? "wrong" : "") },
-        h("span", {}, o.body),
-        o.is_correct && h("span", { class: "badge ok" }, t("correct")),
-        q.chosen === o.id && h("span", { class: "badge info" }, t("yourChoice")))),
-      q.explanation && h("p", { class: "muted" }, q.explanation))),
+    head(`${data.course_code} — ${data.title}`, button(t("back"), go("#/grades"), "")),
+    data.result_visible ? scoreCard(data) : card(null, h("h2", {}, t("resultHidden"))),
+    message && h("p", { class: "muted" }, message),
+    data.questions.map((q, i) => reviewQuestion(q, i)),
   ];
 }

@@ -43,6 +43,52 @@ const TEXT = {
   correct: ["Correct answer", "الإجابة الصحيحة"], yourChoice: ["Your choice", "اختيارك"],
   score: ["Score", "الدرجة"], submittedAt: ["Submitted at", "وقت التسليم"], notTaken: ["Not taken", "لم يمتحن"],
   average: ["Average", "المتوسط"], passRate: ["Pass rate", "نسبة النجاح"], missedMost: ["Missed answers per question", "الأخطاء في كل سؤال"],
+  overview: ["Overview", "نظرة عامة"], profile: ["My profile", "ملفي الشخصي"], activity: ["Activity log", "سجل النشاط"],
+  grades: ["My grades", "درجاتي"], allQuizzes: ["All quizzes", "كل الاختبارات"], myCourses: ["My courses", "موادي"],
+  openNow: ["Open now", "متاح الآن"], available: ["Available", "متاح للحل"], completed: ["Completed", "اتحلت"],
+  passedCount: ["Passed", "نجحت فيها"], recent: ["Latest submissions", "أحدث التسليمات"], activeQuizzes: ["Active and upcoming quizzes", "الاختبارات الحالية والقادمة"],
+  announcements: ["Announcements", "الإعلانات"], newAnnouncement: ["New announcement", "إعلان جديد"], message: ["Message", "نص الإعلان"],
+  email: ["Email", "الإيميل"], phone: ["Phone", "التليفون"], department: ["Department", "القسم"], bio: ["About me", "نبذة"],
+  memberSince: ["Member since", "تاريخ التسجيل"], lastLogin: ["Last sign-in", "آخر دخول"], summary: ["Summary", "الملخص"],
+  search: ["Search…", "بحث…"], all: ["All", "الكل"], details: ["Details", "التفاصيل"], exportCsv: ["Export CSV", "تصدير CSV"],
+  bulkAdd: ["Add many", "إضافة مجموعة"], bulkHint: ["One account per line: username, full name, password", "كل حساب في سطر: اسم المستخدم، الاسم، كلمة المرور"],
+  confirmDeleteUser: ["Delete this account and all its submissions?", "تمسح الحساب وكل تسليماته؟"],
+  confirmDeleteCourse: ["Delete this course with its quizzes and results?", "تمسح المادة بكل اختباراتها ونتايجها؟"],
+  confirmDeleteQuizAll: ["This quiz has submissions. Delete it with all results?", "الاختبار ده عليه تسليمات. تمسحه بكل النتايج؟"],
+  saveCourses: ["Save courses", "حفظ المواد"], duplicate: ["Duplicate", "نسخ"],
+  resultMode: ["When does the student see the score?", "الطالب يشوف درجته إمتى؟"],
+  reviewMode: ["Can the student review the answers?", "الطالب يقدر يراجع الإجابات؟"],
+  res_immediate: ["Right after submitting", "بعد التسليم على طول"], res_after_close: ["After the quiz closes", "بعد ميعاد قفل الاختبار"],
+  res_manual: ["Only when I release it", "لما أنا أعلنها"],
+  rev_immediate: ["Yes, right after submitting", "أيوه، بعد التسليم على طول"], rev_after_close: ["Yes, after the quiz closes", "أيوه، بعد قفل الاختبار"],
+  rev_never: ["No", "لا"],
+  reviewWarning: ["Immediate review shows the correct answers while others may still be solving.", "المراجعة الفورية بتظهر الإجابات وفيه طلبة ممكن يكونوا لسه بيحلوا."],
+  shuffle: ["Shuffle questions and options", "ترتيب عشوائي للأسئلة والاختيارات"],
+  release: ["Release results", "إعلان النتايج"], hideResults: ["Take back release", "إلغاء الإعلان"], released: ["Results released", "النتايج معلنة"],
+  timeTaken: ["Time taken", "الوقت المستغرق"], startedAt: ["Started at", "بدأ في"], answeredCount: ["Answered", "جاوب على"],
+  leftPage: ["Left the page", "خرج من الصفحة"], review: ["Review", "مراجعة"], reset: ["Allow retake", "إعادة المحاولة"],
+  confirmReset: ["Delete this attempt so the student can take the quiz again?", "تمسح المحاولة دي عشان الطالب يمتحن تاني؟"],
+  markCorrect: ["Count as correct", "احسبها صح"], markWrong: ["Count as wrong", "احسبها غلط"], markAuto: ["Automatic mark", "التصحيح التلقائي"],
+  setPoints: ["Set mark", "تحديد الدرجة"], manual: ["Changed by doctor", "معدلة من الدكتور"], noAnswer: ["No answer", "لم يجب"],
+  feedback: ["Doctor's note", "ملاحظة الدكتور"], makeCorrect: ["Make this the correct answer", "خليها الإجابة الصحيحة"],
+  awardAll: ["Give everyone full marks", "ادّي الكل الدرجة كاملة"], confirmRegrade: ["This changes the marks of every student. Continue?", "ده هيغيّر درجات كل الطلبة. تكمل؟"],
+  questionAnalysis: ["Question analysis", "تحليل الأسئلة"],
+  resultHidden: ["Your answers were submitted. The score is not released yet.", "إجاباتك اتسلمت. الدرجة لسه متعلنتش."],
+  noReview: ["Answer review is not available for this quiz.", "مراجعة الإجابات مش متاحة للاختبار ده."],
+  reviewAfter: ["Review opens when the quiz closes:", "المراجعة تتاح بعد قفل الاختبار:"],
+  pending: ["Not released", "لم تعلن"], flag: ["Flag", "علّم للمراجعة"], jump: ["Questions", "الأسئلة"],
+  action: ["Event", "الحدث"], when: ["When", "الوقت"], who: ["Who", "المستخدم"],
+  act_login: ["Signed in", "تسجيل دخول"], act_password_changed: ["Changed password", "تغيير كلمة المرور"], act_user_created: ["Account created", "إنشاء حساب"],
+  act_user_updated: ["Account updated", "تعديل حساب"], act_user_deleted: ["Account deleted", "حذف حساب"], act_enrollment_changed: ["Enrollment changed", "تعديل التسجيل"],
+  act_course_created: ["Course created", "إنشاء مادة"], act_course_updated: ["Course updated", "تعديل مادة"], act_course_deleted: ["Course deleted", "حذف مادة"],
+  act_quiz_created: ["Quiz created", "إنشاء اختبار"], act_quiz_updated: ["Quiz updated", "تعديل اختبار"], act_quiz_deleted: ["Quiz deleted", "حذف اختبار"],
+  act_quiz_published: ["Quiz published", "نشر اختبار"], act_quiz_unpublished: ["Quiz unpublished", "إلغاء نشر"], act_results_released: ["Results released", "إعلان النتايج"],
+  act_results_hidden: ["Results hidden", "إخفاء النتايج"], act_grade_changed: ["Grade changed", "تعديل درجة"], act_attempt_reset: ["Attempt reset", "إعادة محاولة"],
+  act_question_regraded: ["Question regraded", "إعادة تصحيح سؤال"], act_announcement: ["Announcement", "إعلان"], act_quiz_started: ["Quiz started", "بدأ اختبار"],
+  act_quiz_submitted: ["Quiz submitted", "تسليم اختبار"],
+  cannot_delete_self: ["You cannot delete your own account.", "مينفعش تمسح حسابك."],
+  doctor_has_courses: ["Move this doctor's courses to another doctor first.", "انقل مواد الدكتور لدكتور تاني الأول."],
+  not_submitted: ["The student has not submitted yet.", "الطالب لسه مسلّمش."],
   // errors returned by the API
   bad_credentials: ["Wrong username or password.", "اسم المستخدم أو كلمة المرور غلط."],
   too_many_requests: ["Too many attempts. Wait a minute.", "محاولات كتير. استنى دقيقة."],
@@ -83,6 +129,10 @@ export function applyLang(next = lang) {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   document.title = t("appName");
+}
+export function duration(seconds) {
+  if (seconds === null || seconds === undefined) return "—";
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 export function formatDate(value) {
   if (!value) return "—";
