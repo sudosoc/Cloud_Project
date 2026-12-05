@@ -1,0 +1,18 @@
+# Separate from the portal on purpose: stopping the portal leaves the manager running.
+name: exam-manager
+
+services:
+  manager:
+    build: .
+    image: exam-manager:v1
+    restart: unless-stopped
+    ports:
+      - "${MANAGER_PORT:-9000}:9000"
+    environment:
+      MANAGER_PASSWORD: ${MANAGER_PASSWORD:?run scripts/manager.sh}
+      SECRET_KEY: ${SECRET_KEY:?run scripts/make_env.sh first}
+      PROJECT: exam-portal
+    volumes:
+      # Control of Docker equals root on this machine. Keep the password private.
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ../:/project:ro
