@@ -131,6 +131,8 @@ def main():
     for attempt in range(30):
         try:
             with connect() as connection:
+                # Copies starting together take turns.
+                connection.execute("SELECT pg_advisory_xact_lock(322)")
                 connection.execute(UPGRADE.read_text(encoding="utf-8"))
                 seed(connection)
             return
