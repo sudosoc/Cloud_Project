@@ -1,8 +1,8 @@
-# Security Awareness Quiz Portal
+# Security Awareness Exam Portal
 
 CET 322 Introduction to Cloud Computing, course project "One Service, Four Ways" (Track D).
 
-A bilingual (Arabic / English) quiz portal with three roles, deployed as three containers.
+A bilingual (Arabic / English) exam portal with three roles, deployed as three containers.
 
 ## Features
 
@@ -40,18 +40,24 @@ sudo bash scripts/setup_vm.sh
 
 Full instructions: [docs/stage1-vm.md](docs/stage1-vm.md).
 
+## Docker manager
+
+A second, separate Compose project gives a web interface to watch and control the containers:
+[docs/docker-manager.md](docs/docker-manager.md).
+
 ## Layout
 
     database/    schema (database branch)
     backend/     REST API and its Dockerfile (backend branch)
     frontend/    interface, Nginx configuration and its Dockerfile (frontend branch)
     compose.yaml, scripts/   containers and operation (docker branch)
+    manager/     Docker manager interface (docker-manager branch)
     docs/        instructions (docs branch)
 
 ## Branches
 
 `main` holds the working system. Work on one part happens in its branch (`database`, `backend`,
-`frontend`, `docker`, `docs`) and is merged into `main`.
+`frontend`, `docker`, `docker-manager`, `docs`) and is merged into `main`.
 
 ## Security
 

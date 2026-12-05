@@ -110,6 +110,15 @@ sudo reboot
 
 The setup script schedules a daily backup at 02:00 into `backups/` and keeps seven copies.
 
+## One password for the demonstration
+
+This asks for a password and gives it to the built-in accounts and the Docker manager. It is
+stored only on the VM.
+
+```bash
+sudo bash scripts/set_password.sh
+```
+
 ## Updating to a newer version
 
 ```bash
