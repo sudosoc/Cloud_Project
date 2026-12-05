@@ -1,4 +1,4 @@
-name: quiz-portal
+name: exam-portal
 
 services:
   db:
@@ -20,7 +20,7 @@ services:
 
   backend:
     build: ./backend
-    image: quiz-backend:v1
+    image: exam-backend:v1
     restart: unless-stopped
     environment:
       DB_HOST: db
@@ -36,7 +36,7 @@ services:
 
   frontend:
     build: ./frontend
-    image: quiz-frontend:v1
+    image: exam-frontend:v1
     restart: unless-stopped
     ports:
       - "${WEB_PORT:-80}:80"
