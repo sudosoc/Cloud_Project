@@ -86,11 +86,35 @@ Screenshots for the report:
 - [ ] A submitted result before and after the restart
 - [ ] The measurement output
 
+## Running four copies
+
+```bash
+sudo docker compose up -d --scale backend=4
+sudo docker compose ps
+```
+
+The administrator's overview shows which container answered; refresh it a few times.
+Return to one copy with `--scale backend=1`.
+
+## Optional desktop
+
+Take the measurements first, because a desktop raises memory and disk use.
+
+```bash
+sudo apt update
+sudo apt install -y ubuntu-desktop-minimal open-vm-tools-desktop
+sudo reboot
+```
+
+## Backups
+
+The setup script schedules a daily backup at 02:00 into `backups/` and keeps seven copies.
+
 ## Updating to a newer version
 
 ```bash
 git pull
-sudo docker compose up -d --build --wait
+sudo bash scripts/setup_vm.sh
 ```
 
 Accounts, quizzes and results are kept.
