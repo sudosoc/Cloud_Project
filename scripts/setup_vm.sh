@@ -32,4 +32,4 @@ docker compose ps
 address=$(hostname -I | awk '{print $1}')
 echo
 echo "The portal is ready: http://${address}/"
-echo "Sign-in passwords: grep -E 'ADMIN|DEMO_PASSWORD' .env"
+bash scripts/show_accounts.sh
