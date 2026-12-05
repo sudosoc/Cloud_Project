@@ -75,8 +75,42 @@ export function table(headers, rows) {
   if (!rows.length) return h("p", { class: "muted" }, t("empty"));
   return h("div", { class: "table" }, h("table", {},
     h("thead", {}, h("tr", {}, headers.map((x) => h("th", {}, x)))),
-    h("tbody", {}, rows.map((cells) => h("tr", {}, cells.map((c) => h("td", {}, c)))))));
+    h("tbody", {}, rows.map((cells) => h("tr", {}, cells.map((c) => h("td", {}, c ?? "—")))))));
 }
+
+// A table with a search box that filters rows by their visible text.
+export function searchTable(headers, rows, ...filters) {
+  const node = table(headers, rows);
+  const search = h("input", { type: "search", placeholder: t("search"), "aria-label": t("search") });
+  const apply = () => {
+    const words = [search.value, ...filters.map((f) => f.value)].map((w) => w.trim().toLowerCase()).filter(Boolean);
+    node.querySelectorAll("tbody tr").forEach((row) => {
+      const content = row.textContent.toLowerCase();
+      row.hidden = !words.every((w) => content.includes(w));
+    });
+  };
+  [search, ...filters].forEach((x) => x.addEventListener("input", apply));
+  return h("div", { class: "stack" }, h("div", { class: "filters" }, search, filters), node);
+}
+
+// Download rows as a CSV file that Excel opens with Arabic text intact.
+export function downloadCsv(name, rows) {
+  const cell = (value) => {
+    let text = String(value ?? "");
+    if (/^[=+\-@]/.test(text)) text = "'" + text; // stop spreadsheet formulas
+    return `"${text.replace(/"/g, '""')}"`;
+  };
+  const blob = new Blob(["\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" });
+  const link = h("a", { href: URL.createObjectURL(blob), download: name });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+export const percentOf = (row) => (row.max_score ? Math.round((100 * row.score) / row.max_score) : 0);
+export const bar = (value) => h("div", { class: "bar" }, h("i", { style: `width:${value || 0}%` }));
+export const card = (title, ...content) => h("section", { class: "card" }, title && h("h2", {}, title), content);
+export const go = (hash) => () => (location.hash = hash);
+export const button = (label, onclick, kind = "small") => h("button", { type: "button", class: kind, onclick }, label);
 
 const TONE = { open: "ok", done: "info", in_progress: "warn", upcoming: "warn", missed: "bad", draft: "", closed: "" };
 export const badge = (state) => h("span", { class: "badge " + (TONE[state] || "") }, t(state));

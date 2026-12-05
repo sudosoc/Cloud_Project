@@ -4,13 +4,20 @@ import { api, attempt, field, h, modal } from "./ui.js";
 import * as admin from "./views/admin.js";
 import * as doctor from "./views/doctor.js";
 import * as student from "./views/student.js";
+import * as shared from "./views/shared.js";
 
+const teaching = { quizzes: doctor.quizzes, quiz: doctor.editor, results: doctor.results, review: doctor.review, course: doctor.course };
 const ROUTES = {
-  admin: { home: "dashboard", menu: ["dashboard", "users", "courses"], views: { dashboard: admin.dashboard, users: admin.users, courses: admin.courses } },
-  doctor: { home: "quizzes", menu: ["quizzes"], views: { quizzes: doctor.quizzes, quiz: doctor.editor, results: doctor.results } },
-  student: { home: "my", menu: ["my"], views: { my: student.quizzes, attempt: student.take } },
+  admin: { menu: ["dashboard", "users", "courses", "quizzes", "activity"],
+    views: { dashboard: admin.dashboard, users: admin.users, user: admin.user, courses: admin.courses, activity: admin.activity, ...teaching, profile: shared.profile } },
+  doctor: { menu: ["dashboard", "courses", "quizzes"],
+    views: { dashboard: doctor.dashboard, courses: doctor.courses, ...teaching, profile: shared.profile } },
+  student: { menu: ["dashboard", "my", "grades"],
+    views: { dashboard: student.dashboard, my: student.quizzes, grades: student.grades, attempt: student.take, profile: shared.profile } },
 };
-const LABEL = { my: "myQuizzes" };
+// Pages without their own menu entry highlight their parent.
+const PARENT = { user: "users", course: "courses", quiz: "quizzes", results: "quizzes", review: "quizzes", attempt: "my" };
+const LABEL = { dashboard: "overview", my: "myQuizzes", courses: "courses" };
 
 const root = document.getElementById("app");
 let user = null;
@@ -40,7 +47,7 @@ function loginScreen() {
         event.preventDefault();
         attempt(async () => {
           user = await api("/auth/login", "POST", { username: name.input.value, password: pass.input.value });
-          location.hash = "#/" + ROUTES[user.role].home;
+          location.hash = "#/dashboard";
           render();
         });
       },
@@ -69,15 +76,15 @@ async function render() {
 
   const routes = ROUTES[user.role];
   let [name, id] = location.hash.replace("#/", "").split("/");
-  if (!routes.views[name]) name = routes.home;
+  if (!routes.views[name]) name = "dashboard";
 
   const main = h("main", {}, h("p", { class: "muted" }, t("loading")));
   root.replaceChildren(
     h("header", { class: "topbar" },
-      h("a", { class: "logo", href: "#/" + routes.home }, h("span", { class: "mark" }, "Q"), t("appName")),
-      h("nav", { class: "nav" }, routes.menu.map((item) => h("a", { href: "#/" + item, class: item === name ? "active" : "" }, t(LABEL[item] || item)))),
+      h("a", { class: "logo", href: "#/dashboard" }, h("span", { class: "mark" }, "Q"), t("appName")),
+      h("nav", { class: "nav" }, routes.menu.map((item) => h("a", { href: "#/" + item, class: item === (PARENT[name] || name) ? "active" : "" }, t(item === "courses" && user.role === "doctor" ? "myCourses" : item === "quizzes" && user.role === "admin" ? "allQuizzes" : LABEL[item] || item)))),
       h("div", { class: "tools" },
-        h("span", { class: "muted" }, `${user.full_name} · ${t(user.role)}`),
+        h("a", { class: "who", href: "#/profile", title: t("profile") }, h("span", { class: "avatar small" }, user.full_name.trim().charAt(0).toUpperCase()), `${user.full_name} · ${t(user.role)}`),
         toolbar(),
         h("button", { class: "small", onclick: changePassword }, t("changePassword")),
         h("button", { class: "small", onclick: signOut }, t("signOut")))),
@@ -85,7 +92,7 @@ async function render() {
 
   const content = await attempt(() => routes.views[name](render, id, (stop) => {
     if (mine === renderId) cleanup.push(stop); else stop();
-  }));
+  }, user));
   if (mine === renderId) main.replaceChildren(...[content || []].flat(Infinity));
 }
 
