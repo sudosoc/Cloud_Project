@@ -1,0 +1,62 @@
+# Security Awareness Quiz Portal
+
+CET 322 Introduction to Cloud Computing, course project "One Service, Four Ways" (Track D).
+
+A bilingual (Arabic / English) quiz portal with three roles, deployed as three containers.
+
+## Features
+
+| Role | Can do |
+|---|---|
+| Administrator | Manage accounts, courses and enrollments |
+| Doctor | Build multiple-choice and true/false quizzes, schedule them, publish, read results |
+| Student | See only the quizzes of their own courses, take them inside the time window, read results |
+
+Server-side timer, automatic saving of every answer, one attempt per quiz, and correct answers
+released only after the quiz closes.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    B[Browser on the host] -->|port 80| F
+    subgraph vm[Ubuntu VM]
+        F[frontend<br>Nginx] -->|/api, frontnet| A[backend<br>Flask + Gunicorn]
+        A -->|backnet| D[(db<br>PostgreSQL)]
+        D --- V[[volume db_data]]
+    end
+```
+
+The frontend and the database share no network, so only the API can reach the data.
+
+## Quick start (Ubuntu VM)
+
+```bash
+git clone https://github.com/sudosoc/Cloud_Project.git
+cd Cloud_Project
+sudo bash scripts/setup_vm.sh
+```
+
+Full instructions: [docs/stage1-vm.md](docs/stage1-vm.md).
+
+## Layout
+
+    database/    schema (database branch)
+    backend/     REST API and its Dockerfile (backend branch)
+    frontend/    interface, Nginx configuration and its Dockerfile (frontend branch)
+    compose.yaml, scripts/   containers and operation (docker branch)
+    docs/        instructions (docs branch)
+
+## Branches
+
+`main` holds the working system. Work on one part happens in its branch (`database`, `backend`,
+`frontend`, `docker`, `docs`) and is merged into `main`.
+
+## Security
+
+Passwords are generated on the machine into `.env`, which Git ignores. Stored passwords are
+hashed. All demonstration data is synthetic.
+
+## Use of AI tools
+
+An AI assistant (Claude) was used to help write the code, configuration and documentation.
