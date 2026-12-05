@@ -8,12 +8,13 @@ A bilingual (Arabic / English) quiz portal with three roles, deployed as three c
 
 | Role | Can do |
 |---|---|
-| Administrator | Manage accounts, courses and enrollments |
-| Doctor | Build multiple-choice and true/false quizzes, schedule them, publish, read results |
-| Student | See only the quizzes of their own courses, take them inside the time window, read results |
+| Administrator | Detailed overview, full control of accounts (single or bulk), courses, enrollments and every quiz and result, activity log |
+| Doctor | Overview and profile, course pages with announcements, quiz builder (multiple choice and true/false), scheduling, results with time taken, answer review, manual grading, answer-key correction, retakes, CSV export |
+| Student | Overview and profile, own courses and quizzes only, timed attempts, grades page, answer review when the doctor allows it |
 
-Server-side timer, automatic saving of every answer, one attempt per quiz, and correct answers
-released only after the quiz closes.
+Per quiz the doctor chooses when the score appears (after submitting, after closing, or on
+release), whether and when answers can be reviewed, and whether questions are shuffled.
+The timer is enforced by the server and every answer is saved at once.
 
 ## Architecture
 

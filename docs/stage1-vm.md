@@ -50,16 +50,13 @@ in `.env` and starts the containers.
 
 ## 4. Open it from the host
 
-Browse to `http://<vm-address>/`. Sign-in passwords:
+Browse to `http://<vm-address>/`. Show the sign-in accounts and their passwords:
 
 ```bash
-grep -E 'ADMIN|DEMO_PASSWORD' .env
+sudo bash scripts/show_accounts.sh
 ```
 
-| Account | Password |
-|---|---|
-| `admin` | `ADMIN_PASSWORD` |
-| `dr.nour`, `dr.karim`, `student1` to `student6` | `DEMO_PASSWORD` |
+Sign in as `admin` to create doctors, students and courses.
 
 ## 5. Checks and evidence
 
@@ -88,6 +85,15 @@ Screenshots for the report:
 - [ ] The smoke test output
 - [ ] A submitted result before and after the restart
 - [ ] The measurement output
+
+## Updating to a newer version
+
+```bash
+git pull
+sudo docker compose up -d --build --wait
+```
+
+Accounts, quizzes and results are kept.
 
 ## Troubleshooting
 
