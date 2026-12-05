@@ -1,7 +1,7 @@
 // Interface text in English and Arabic: [English, Arabic].
 const TEXT = {
-  appName: ["Quiz Portal", "بورتال الاختبارات"],
-  tagline: ["Security awareness quizzes for students and doctors", "اختبارات التوعية الأمنية للطلبة والدكاترة"],
+  appName: ["Exam Portal", "بورتال الامتحانات"],
+  tagline: ["Security awareness exams for students and doctors", "امتحانات التوعية الأمنية للطلبة والدكاترة"],
   username: ["Username", "اسم المستخدم"], password: ["Password", "كلمة المرور"],
   signIn: ["Sign in", "تسجيل الدخول"], signOut: ["Sign out", "خروج"],
   changePassword: ["Change password", "تغيير كلمة المرور"],
