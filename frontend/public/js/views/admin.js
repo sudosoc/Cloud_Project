@@ -4,12 +4,14 @@ import { api, attempt, bar, button, card, field, go, h, head, modal, percentOf, 
 const pct = (value) => (value === null || value === undefined ? "—" : `${value}%`);
 
 export async function dashboard() {
-  const data = await api("/admin/stats");
+  const [data, health] = await Promise.all([api("/admin/stats"), api("/health")]);
   const s = data.totals;
   return [
     head(t("overview"),
       button("+ " + t("newUser"), go("#/users"), "primary"),
       button("+ " + t("newQuiz"), go("#/quiz/new"), "")),
+    h("div", { class: "row" }, h("span", { class: "badge ok" }, t("systemOk")),
+      h("span", { class: "muted" }, `${t("servedBy")}: `), h("bdi", { class: "badge" }, health.served_by)),
     h("div", { class: "stats" },
       ["students", "doctors", "courses", "quizzes", "openNow", "attempts"].map((k) => stat(t(k), s[k === "openNow" ? "open_now" : k])),
       stat(t("average"), pct(s.average)), stat(t("passRate"), pct(s.pass_rate))),

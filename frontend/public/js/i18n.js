@@ -89,6 +89,7 @@ const TEXT = {
   cannot_delete_self: ["You cannot delete your own account.", "مينفعش تمسح حسابك."],
   doctor_has_courses: ["Move this doctor's courses to another doctor first.", "انقل مواد الدكتور لدكتور تاني الأول."],
   not_submitted: ["The student has not submitted yet.", "الطالب لسه مسلّمش."],
+  systemOk: ["System healthy", "النظام شغال"], servedBy: ["Served by container", "الرد من الكونتينر"],
   // errors returned by the API
   bad_credentials: ["Wrong username or password.", "اسم المستخدم أو كلمة المرور غلط."],
   too_many_requests: ["Too many attempts. Wait a minute.", "محاولات كتير. استنى دقيقة."],
